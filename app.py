@@ -94,10 +94,21 @@ with tab2:
             "성인 수", min_value=1, value=2
         )
 
+                market_labels = {
+            "Online TA": "온라인 여행사",
+            "Offline TA/TO": "오프라인 여행사·여행업체",
+            "Direct": "직접 예약",
+            "Groups": "단체 예약",
+            "Corporate": "기업 예약",
+            "Aviation": "항공사 연계 예약",
+            "Complementary": "무료 제공 예약",
+            "Undefined": "미분류"
+        }
+
         row["market_segment"] = st.selectbox(
             "예약 시장",
-            ["Online TA", "Offline TA/TO", "Direct",
-             "Groups", "Corporate", "Aviation"]
+            options=list(market_labels.keys()),
+            format_func=lambda x: market_labels[x]
         )
 
         row["is_repeated_guest"] = st.selectbox(
