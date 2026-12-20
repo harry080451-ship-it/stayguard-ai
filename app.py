@@ -94,7 +94,7 @@ with tab2:
             "성인 수", min_value=1, value=2
         )
 
-                market_labels = {
+        market_labels = {
             "Online TA": "온라인 여행사",
             "Offline TA/TO": "오프라인 여행사·여행업체",
             "Direct": "직접 예약",
