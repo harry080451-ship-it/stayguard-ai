@@ -140,11 +140,12 @@ with tab3:
 
     limit = st.slider("표시할 예약 수", 5, 50, 10)
 
-    
-anked = demo.copy()
+    ranked = demo.copy()
+
     ranked["risk_value"] = (
         ranked["cancel_probability"] * ranked["booking_value"]
     )
+
     ranked = ranked.sort_values("risk_value", ascending=False)
 
     display_df = ranked[
@@ -166,7 +167,6 @@ anked = demo.copy()
 
     st.dataframe(display_df.round(1), use_container_width=True)
     st.caption("위험노출금액은 실제 손실액을 의미하지 않습니다.")
-
 with tab4:
     st.subheader("검증 데이터 모델 비교")
     st.dataframe(
