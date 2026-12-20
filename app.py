@@ -38,6 +38,12 @@ def load_model():
     return joblib.load(BASE / "stayguard_model.joblib")
 
 model = load_model()
+exchange_rate = st.sidebar.number_input(
+    "환율 (1 EUR당 원)",
+    min_value=1.0,
+    value=1600.0,
+    step=10.0
+)
 demo = pd.read_csv(BASE / "demo_bookings.csv")
 
 st.title("🏨 StayGuard AI")
@@ -91,9 +97,12 @@ with tab2:
         row["is_repeated_guest"] = st.selectbox(
             "재방문 여부", [0, 1]
         )
-        quote = st.number_input(
-            "예약 견적 총액 (€)", min_value=0.0, value=400.0
-        )
+       quote = st.number_input(
+    "예약 견적 총액 (원)",
+    min_value=0,
+    value=640000,
+    step=10000
+)
         submitted = st.form_submit_button("위험도 예측")
 
     if submitted:
@@ -107,27 +116,36 @@ with tab2:
             prob = model.predict_proba(row)[0, 1]
             st.metric("모델 추정 취소 확률", f"{prob:.1%}")
             st.progress(float(prob))
-            st.metric("위험노출금액", f"€{prob * quote:,.2f}")
+            st.metric("위험노출금액", f"{prob * quote:,.0f}원")
             st.caption("확률 추정치와 견적 금액을 활용한 참고값입니다.")
 
 with tab3:
-    st.subheader("예약 관리 우선순위")
-
-    limit = st.slider("표시할 예약 수", 5, 50, 10)
     ranked = demo.copy()
-    ranked["risk_value"] = (
-        ranked["cancel_probability"] * ranked["booking_value"]
-    )
-    ranked = ranked.sort_values("risk_value", ascending=False)
 
-    st.dataframe(
-        ranked[
-            ["hotel", "lead_time", "cancel_probability",
-             "booking_value", "risk_value"]
-        ].head(limit),
-        use_container_width=True
-    )
-    st.caption("위험노출금액은 실제 손실액을 의미하지 않습니다.")
+ranked["risk_value"] = (
+    ranked["cancel_probability"] * ranked["booking_value"]
+)
+
+ranked = ranked.sort_values("risk_value", ascending=False)
+
+display_df = ranked[
+    ["hotel", "lead_time", "cancel_probability",
+     "booking_value", "risk_value"]
+].head(limit).copy()
+
+display_df["booking_value"] *= exchange_rate
+display_df["risk_value"] *= exchange_rate
+display_df["cancel_probability"] *= 100
+
+display_df = display_df.rename(columns={
+    "hotel": "호텔 유형",
+    "lead_time": "리드타임",
+    "cancel_probability": "취소 확률(%)",
+    "booking_value": "예약 금액(원)",
+    "risk_value": "위험노출금액(원)"
+})
+
+st.dataframe(display_df.round(1))
 
 with tab4:
     st.subheader("검증 데이터 모델 비교")
