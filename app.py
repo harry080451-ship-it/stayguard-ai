@@ -77,32 +77,40 @@ with tab2:
         row["hotel"] = st.selectbox(
             "호텔 유형", ["City Hotel", "Resort Hotel"]
         )
+
         row["lead_time"] = st.number_input(
             "리드타임", min_value=0, value=30
         )
+
         row["stays_in_week_nights"] = st.number_input(
             "평일 숙박 일수", min_value=0, value=3
         )
+
         row["stays_in_weekend_nights"] = st.number_input(
             "주말 숙박 일수", min_value=0, value=1
         )
+
         row["adults"] = st.number_input(
             "성인 수", min_value=1, value=2
         )
+
         row["market_segment"] = st.selectbox(
             "예약 시장",
             ["Online TA", "Offline TA/TO", "Direct",
              "Groups", "Corporate", "Aviation"]
         )
+
         row["is_repeated_guest"] = st.selectbox(
             "재방문 여부", [0, 1]
         )
-       quote = st.number_input(
-    "예약 견적 총액 (원)",
-    min_value=0,
-    value=640000,
-    step=10000
-)
+
+        quote = st.number_input(
+            "예약 견적 총액 (원)",
+            min_value=0,
+            value=640000,
+            step=10000
+        )
+
         submitted = st.form_submit_button("위험도 예측")
 
     if submitted:
@@ -110,15 +118,23 @@ with tab2:
             row["stays_in_week_nights"].iloc[0]
             + row["stays_in_weekend_nights"].iloc[0]
         )
+
         if nights == 0:
             st.error("숙박 일수를 1일 이상 입력해 주세요.")
         else:
             prob = model.predict_proba(row)[0, 1]
+
             st.metric("모델 추정 취소 확률", f"{prob:.1%}")
             st.progress(float(prob))
-            st.metric("위험노출금액", f"{prob * quote:,.0f}원")
-            st.caption("확률 추정치와 견적 금액을 활용한 참고값입니다.")
 
+            st.metric(
+                "위험노출금액",
+                f"{prob * quote:,.0f}원"
+            )
+
+            st.caption(
+                "확률 추정치와 견적 금액을 활용한 참고값입니다."
+            )
 with tab3:
     ranked = demo.copy()
 
