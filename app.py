@@ -136,32 +136,36 @@ with tab2:
                 "확률 추정치와 견적 금액을 활용한 참고값입니다."
             )
 with tab3:
-    ranked = demo.copy()
+    st.subheader("예약 관리 우선순위")
 
-ranked["risk_value"] = (
-    ranked["cancel_probability"] * ranked["booking_value"]
-)
+    limit = st.slider("표시할 예약 수", 5, 50, 10)
 
-ranked = ranked.sort_values("risk_value", ascending=False)
+    
+anked = demo.copy()
+    ranked["risk_value"] = (
+        ranked["cancel_probability"] * ranked["booking_value"]
+    )
+    ranked = ranked.sort_values("risk_value", ascending=False)
 
-display_df = ranked[
-    ["hotel", "lead_time", "cancel_probability",
-     "booking_value", "risk_value"]
-].head(limit).copy()
+    display_df = ranked[
+        ["hotel", "lead_time", "cancel_probability",
+         "booking_value", "risk_value"]
+    ].head(limit).copy()
 
-display_df["booking_value"] *= exchange_rate
-display_df["risk_value"] *= exchange_rate
-display_df["cancel_probability"] *= 100
+    display_df["booking_value"] *= exchange_rate
+    display_df["risk_value"] *= exchange_rate
+    display_df["cancel_probability"] *= 100
 
-display_df = display_df.rename(columns={
-    "hotel": "호텔 유형",
-    "lead_time": "리드타임",
-    "cancel_probability": "취소 확률(%)",
-    "booking_value": "예약 금액(원)",
-    "risk_value": "위험노출금액(원)"
-})
+    display_df = display_df.rename(columns={
+        "hotel": "호텔 유형",
+        "lead_time": "리드타임",
+        "cancel_probability": "취소 확률(%)",
+        "booking_value": "예약 금액(원)",
+        "risk_value": "위험노출금액(원)"
+    })
 
-st.dataframe(display_df.round(1))
+    st.dataframe(display_df.round(1), use_container_width=True)
+    st.caption("위험노출금액은 실제 손실액을 의미하지 않습니다.")
 
 with tab4:
     st.subheader("검증 데이터 모델 비교")
